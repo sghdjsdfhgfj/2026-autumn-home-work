@@ -42,7 +42,7 @@ public class MyKVService implements KVService {
         if (LOGGER.isInfoEnabled()) {
             LOGGER.info("Stopping MyKVService at {}", server.getAddress());
         }
-        server.stop(0);
+        server.stop(5);
     }
 
     private HttpContext addContext(String path, CustomHttpHandler handler) {
