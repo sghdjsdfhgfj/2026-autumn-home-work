@@ -24,10 +24,12 @@ import java.nio.file.Path;
 import java.util.Base64;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MyUrlShortenerService implements UrlShortenerService {
     private final HttpServer server;
+    private final ExecutorService threadPool;
     private Dao<String> urls;
     private final Dao<String> users;
     private static final int TWO = 2;
@@ -37,7 +39,7 @@ public class MyUrlShortenerService implements UrlShortenerService {
     public MyUrlShortenerService(int port) throws IOException {
         InetSocketAddress addr = new InetSocketAddress(port);
         server = HttpServer.create(addr, 0);
-        server.setExecutor(Executors.newFixedThreadPool(8));
+        threadPool = Executors.newFixedThreadPool(8);
         Path tempDir = Files.createTempDirectory("sghdjsdfhgfj");
         urls = new PersistentDao(tempDir.resolve("urls.dat"));
         users = new PersistentDao(tempDir.resolve("users.dat"));
@@ -54,6 +56,7 @@ public class MyUrlShortenerService implements UrlShortenerService {
         if (LOGGER.isInfoEnabled()) {
             LOGGER.info("Starting MyUrlShortenerService at {}", server.getAddress());
         }
+        server.setExecutor(threadPool);
         server.start();
 
         moderationProcessor.ifPresent(MyUrlShortenerServiceModerationProcessor::start);
@@ -64,7 +67,8 @@ public class MyUrlShortenerService implements UrlShortenerService {
         if (LOGGER.isInfoEnabled()) {
             LOGGER.info("Stopping MyUrlShortenerService at {}", server.getAddress());
         }
-        server.stop(0);
+        server.stop(5);
+        threadPool.shutdown();
         moderationProcessor.ifPresent(MyUrlShortenerServiceModerationProcessor::stop);
     }
 
