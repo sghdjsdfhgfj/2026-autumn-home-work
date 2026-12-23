@@ -33,7 +33,7 @@ public class MyKVService implements KVService {
 
     @Override
     public void stop() {
-        server.stop(0);
+        server.stop(5);
     }
 
     private HttpContext addContext(String path, CustomHttpHandler handler) {

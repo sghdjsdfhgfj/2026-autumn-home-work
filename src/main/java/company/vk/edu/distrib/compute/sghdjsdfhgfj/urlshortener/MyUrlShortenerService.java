@@ -8,15 +8,19 @@ import company.vk.edu.distrib.compute.masha533.urlshortener.PersistentDao;
 import company.vk.edu.distrib.compute.sghdjsdfhgfj.CustomHttpHandler;
 import company.vk.edu.distrib.compute.sghdjsdfhgfj.CustomHttpHandlerTranslator;
 import company.vk.edu.distrib.compute.sghdjsdfhgfj.StatusCodeException;
-import company.vk.edu.distrib.compute.sghdjsdfhgfj.urlshortener.handlers.*;
+import company.vk.edu.distrib.compute.sghdjsdfhgfj.urlshortener.handlers.LinksHandler;
+import company.vk.edu.distrib.compute.sghdjsdfhgfj.urlshortener.handlers.RedirectHandler;
+import company.vk.edu.distrib.compute.sghdjsdfhgfj.urlshortener.handlers.StatusHandler;
+import company.vk.edu.distrib.compute.sghdjsdfhgfj.urlshortener.handlers.UsersHandler;
 import company.vk.edu.distrib.compute.urlshortener.UrlShortenerService;
 
 import java.io.IOException;
-import java.net.*;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.util.Base64;
+import java.util.NoSuchElementException;
 
 public class MyUrlShortenerService implements UrlShortenerService {
     private final HttpServer server;
@@ -44,7 +48,7 @@ public class MyUrlShortenerService implements UrlShortenerService {
 
     @Override
     public void stop() {
-        server.stop(0);
+        server.stop(5);
     }
 
     public String host() {
