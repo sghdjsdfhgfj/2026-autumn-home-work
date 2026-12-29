@@ -81,11 +81,11 @@ public class MyModerationService implements ModerationService {
         byte[] data = record.value();
         Optional<LinkCreatedEvent> event = SerializationUtils.deserializeLinkCreatedEvent(data);
         if (event.isEmpty()) {
-            sendDlt(data, "malformed message");
+            sendDlt(data, "malformed message", "");
             return;
         }
         if (bannedWords.isEmpty()) {
-            sendDlt(data, "failed to parse moderation list");
+            sendDlt(data, "failed to parse moderation list", event.get().id());
             return;
         }
         String url;
@@ -130,12 +130,12 @@ public class MyModerationService implements ModerationService {
         dltProducer.close();
     }
 
-    private void sendDlt(byte[] data, String reason) {
+    private void sendDlt(byte[] data, String reason, String key) {
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("sending to dlt due to: {}", reason);
         }
         Header header = new RecordHeader("error", reason.getBytes());
-        ProducerRecord<String, byte[]> record = new ProducerRecord<>(DLT_TOPIC, 0, "", data, List.of(header));
+        ProducerRecord<String, byte[]> record = new ProducerRecord<>(DLT_TOPIC, null, key, data, List.of(header));
         dltProducer.send(record);
     }
 }
